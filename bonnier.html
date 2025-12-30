@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Bonnie: Strings of Silence</title>
+<style>
+  body {
+    margin: 0;
+    background: black;
+    color: white;
+    font-family: monospace;
+    text-align: center;
+  }
+  canvas {
+    display: block;
+    margin: auto;
+    background: #0a0a0f;
+    image-rendering: pixelated;
+  }
+  button {
+    padding: 10px;
+    margin: 10px;
+    background: #5a4fcf;
+    color: white;
+    border: none;
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+
+<h3>🎸 Bonnie: Strings of Silence</h3>
+<p id="msg">Toque em começar</p>
+<button onclick="start()">Começar</button>
+
+<canvas id="game" width="320" height="240"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+
+let started = false;
+let autoestima = 50;
+let glitch = 0;
+
+const bonnie = { x: 140, y: 120 };
+
+// 🎵 SONS
+const sndAmb = new Audio("https://cdn.pixabay.com/audio/2022/03/15/audio_1f8c9bde47.mp3");
+const sndGuit = new Audio("https://cdn.pixabay.com/audio/2022/11/09/audio_0c8f0fd8b3.mp3");
+const sndStep = new Audio("https://cdn.pixabay.com/audio/2022/03/10/audio_1a8d8c53c5.mp3");
+const sndGlitch = new Audio("https://cdn.pixabay.com/audio/2022/03/10/audio_0a3a7d1f4f.mp3");
+
+sndAmb.loop = true;
+sndGuit.loop = true;
+
+// CONTROLE TOUCH
+canvas.addEventListener("touchstart", e => {
+  if (!started) return;
+  const x = e.touches[0].clientX;
+  if (x < window.innerWidth/2) bonnie.x -= 4;
+  else bonnie.x += 4;
+  sndStep.currentTime = 0;
+  sndStep.play();
+});
+
+// 🎨 SPRITE PIXEL DO BONNIE
+function drawBonnie(px, py) {
+  const p = 4; // tamanho do pixel
+
+  // corpo
+  ctx.fillStyle = "#4b3f72";
+  ctx.fillRect(px, py, p*6, p*10);
+
+  // cabeça
+  ctx.fillRect(px-2, py-12, p*8, p*8);
+
+  // orelhas
+  ctx.fillRect(px-2, py-24, p*2, p*10);
+  ctx.fillRect(px+20, py-24, p*2, p*10);
+
+  // olhos
+  ctx.fillStyle = glitch > 0 ? "red" : "black";
+  ctx.fillRect(px+4, py-6, p, p);
+  ctx.fillRect(px+12, py-6, p, p);
+}
+
+// LOOP
+function loop() {
+  if (!started) return;
+
+  ctx.clearRect(0,0,320,240);
+
+  // fundo
+  ctx.fillStyle = "#05050a";
+  ctx.fillRect(0,0,320,240);
+
+  if (autoestima < 30 && Math.random() < 0.05) {
+    glitch = 5;
+    sndGlitch.play();
+  }
+
+  if (glitch > 0) glitch--;
+
+  drawBonnie(bonnie.x, bonnie.y);
+
+  // HUD
+  ctx.fillStyle = "white";
+  ctx.fillText("Autoestima: " + autoestima, 10, 10);
+
+  requestAnimationFrame(loop);
+}
+
+// START
+function start() {
+  started = true;
+  sndAmb.play();
+  sndGuit.play();
+  document.getElementById("msg").innerText =
+    "Toque esquerda/direita para andar";
+  loop();
+}
+</script>
+
+</body>
+</html>
